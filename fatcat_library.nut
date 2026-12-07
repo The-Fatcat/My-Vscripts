@@ -294,7 +294,7 @@ function ROOT::ToggleForceFlag( bool )
 	::FatCatLibForce <- bool
 
 // month.day.year.hour(24format) (GMT-5)
-if (!SetLibraryVersion("12.6.2026.20", 0))
+if (!SetLibraryVersion("12.6.2026.21", 0))
 	return
 
 SetLibrarySettings({})
