@@ -6784,7 +6784,7 @@ foreach ( key, value in CBaseEntity )
 			if(key in clas && clas[key] == value)
 				continue
 			clas[key] <- value
-			printf("Formatted Function %s to %s\n", key, clas.tostring())
+			// printf("Formatted Function %s to %s\n", key, clas.tostring())
 		}
 	}
 }
