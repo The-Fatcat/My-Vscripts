@@ -1,0 +1,33 @@
+# other folders
+Titan/
+SDK/
+give_tf_weapon/
+vssaxtonhale/
+infection/
+testing/supertest/
+testing/dont_commit
+tankextensions/
+tankextensions*.nut
+
+# Shenanigans Inc
+attribs/
+lib/
+modules/
+fixes/
+vscript_io/
+custom_weapons_loader.nut
+mapspawn.nut
+
+# 
+.vscode/analyze_strings.py
+.vscode/settings.json
+*:Zone.Identifier
+
+# source engine magic
+*.cache
+
+# typescript stuff
+node_modules/
+package.json
+package-lock.json
+tsconfig.json
