@@ -208,7 +208,6 @@ function ROOT::SetLibraryVersion( lib_version, subversion = 0, fail_msg = true, 
 		}
 		return true
 	}
-	return false
 }
 if (!("FatCatLibScriptsVersion" in ROOT))
 	::FatCatLibScriptsVersion <- {}
@@ -1362,9 +1361,11 @@ class ::Corrosion {
 	function Tick()
 	{
 		if (!HasCorrosion())
-			return
-		if (ShouldRemoveCorrosion())
-			return RemoveCorrosion()
+			return 0.1
+		if (ShouldRemoveCorrosion()) {
+			RemoveCorrosion()
+			return 0.1
+		}
 		
 		flNextTick = Time() + flTickDur
 		
@@ -2913,10 +2914,11 @@ function CTFPlayer::GetTranslatedString( string )
 function CTFPlayer::GetTranslatedAndFormattedString( ... )
 {
 	if (!IsValidPlayer(this))
-		return
+		return ""
 	local args = vargv
 	local localized_string = args[0]
-	local format_args = args.slice(1).apply(@(a) a.tostring())
+	local function to_str(a, _b=0, _c=[]) return a != null ? a.tostring() : "null"
+	local format_args = args.slice(1).apply(to_str)
 
 	// check if any of our formated strings need to be translated
 	for (local i = 0; i < format_args.len(); i++)
@@ -3728,7 +3730,7 @@ function CTFPlayer::EquipItemBAD( ItemName )
 			differ.append(wep)
 	}
 
-	if (differ != 1)
+	if (differ.len() != 1)
 		throw "No Weapon Found, Shit messed up!"
 	else
 		return differ[0]
@@ -3871,9 +3873,8 @@ function CTFPlayer::GetBaseMovespeed( classidx = false )
 	case TF_CLASS_MEDIC: 		return 320
 	case TF_CLASS_SNIPER: 		return 300
 	case TF_CLASS_SPY: 			return 320
-	default: 					return 300
 	}
-	return -1
+	return 300
 }
 /**
  * @returns {float}
@@ -6114,10 +6115,10 @@ if (!("CTFWeaponInfo" in ROOT))
 
 		}
 		/** 
-			 * @param {KeyValues} pKeyValuesData
-		 * @param {string} szWeaponName
+		 * @param {KeyValues} pKeyValuesData
+		 * @param {string} _szWeaponName
 		 */
-		function Parse( pKeyValuesData, szWeaponName ) 
+		function Parse( pKeyValuesData, _szWeaponName ) 
 		{
 			
 			// base.Parse(pKeyValuesData, szWeaponName)
@@ -6772,17 +6773,7 @@ function CBaseEntity::SetContextThink(name, func, delay) {
 	local scope = GetScope(this)
 	if(!("__ContextThinks__" in scope))
 		SetupContextThinks()
-}
-/** 
- * @type {function}
- * @param {string} name
- * @param {function} func
- * @param {float} delay
- */
-function CBaseEntity::RemoveContextThink(name, func, delay) {
-	local scope = GetScope(this)
-	if(!("__ContextThinks__" in scope))
-		SetupContextThinks()
+	scope.__ContextThinks__[name] <- ThinkData(func, delay)
 }
 
 foreach ( key, value in CBaseEntity )
@@ -7137,7 +7128,7 @@ function ROOT::TranslateToHudAll( ... )
 function ROOT::PrintToHudAllFilter( msg, filter = [] )
 {
 	ReCalculatePlayers()
-	local plrs = Players.filter(@(_, p) !IsInArray(p, filter))
+	local plrs = Players.filter(@(_, value) !IsInArray(value, filter))
 	foreach (player in plrs)
 		player.PrintToHud(msg)
 }
@@ -7159,7 +7150,7 @@ function ROOT::TranslateToChatAll( ... )
 function ROOT::PrintToChatAllFilter( msg, filter = [] )
 {
 	ReCalculatePlayers()
-	local plrs = Players.filter(@(_, p) !IsInArray(p, filter))
+	local plrs = Players.filter(@(_, value) !IsInArray(value, filter))
 	foreach (player in plrs)
 		player.PrintToChat(msg)
 }
@@ -7664,7 +7655,7 @@ function ROOT::IsBuildingValid( building )
  * @param {CBaseEntity} sentry
  */
 function ROOT::GetSentryAngles( sentry )
-	return QAngle((GetPropFloatArray(sentry, "m_flPoseParameter", 0) * -100 + 50) * DEG2RAD, (GetPropFloatArray(sentry, "m_flPoseParameter", 1) * -360 + 180 + sentry.GetAbsAngles().y) * DEG2RAD, 0)
+	return QAngle((GetPropFloat(sentry, "m_flPoseParameter", 0) * -100 + 50) * DEG2RAD, (GetPropFloat(sentry, "m_flPoseParameter", 1) * -360 + 180 + sentry.GetAbsAngles().y) * DEG2RAD, 0)
 
 /**
  * @param {QAngle} Angle
@@ -7684,20 +7675,20 @@ function ROOT::SetDestroyCallback( entity, callback )
 			id       = entity.GetScriptId()
 			index    = entity.entindex()
 			callback = callback
-			_get = function( k )
+			_get = function( key )
 			{
-				return parent[k]
+				return parent[key]
 			}
-			_delslot = function( k )
+			_delslot = function( key )
 			{
-				if (k == id)
+				if (key == id)
 				{
 					entity = EntIndexToHScript(index)
 					local scope = GetScope(entity)
 					scope.self <- entity
 					callback.pcall(scope)
 				}
-				delete parent[k]
+				delete parent[key]
 			}
 		})
 	)
@@ -7716,9 +7707,9 @@ function ROOT::EntFireNew( target, action, input = "", delay = -1, activator = n
 		return
 	}
 		
-	if (type(target) == "string")
+	if (typeof target == "string")
 		DoEntFire(target, action, input, delay, activator, caller)
-	else if (type(target) == "instance")
+	else
 		EntFireByHandle(target, action, input, delay, activator, caller)
 	PurgeString(action)
 	PurgeString(input)
@@ -7738,14 +7729,14 @@ function ROOT::CreateKillIcon( icon )
 
 function ROOT::PurgeString( string )
 {
-	return
 	if ( !string || !( 0 in string ) )
 		return
+	return
 
-	local temp = CreateByClassname( "info_null" )
-	SetPropString( temp, "m_iName", string )
-	EnableStringPurge(temp)
-	temp.DispatchSpawn()
+	// local temp = CreateByClassname( "info_null" )
+	// SetPropString( temp, "m_iName", string )
+	// EnableStringPurge(temp)
+	// temp.DispatchSpawn()
 	// temp.Kill()
 }
 
@@ -9030,7 +9021,7 @@ function ROOT::OnAddCondListener( cond, name, func )
 	if (name in scope.OnAddCond[cond])
 		printl("Warning, Trying to Add an AddCondListener with an already registered name!")
 
-	scope.OnAddCond[cond][name] <- CondListen
+	scope.OnAddCond[cond][name] <- func
 }
 
 // scope.OnAddCond = [/* index 0 */ {"noZooming" : player.Suidide}] // 131 total
@@ -9714,13 +9705,13 @@ function ROOT::CreateBaseExplosion( table )
 	}
 
 	local actual_icon = null
-	local Temp_icon = false
+	local _Temp_icon = false
 	if (kill_icon != "")
 	{
 		if (type(kill_icon) == "string")
 		{
 			actual_icon = CreateKillIcon(kill_icon)
-			Temp_icon = true
+			_Temp_icon = true
 		}
 	}
 
@@ -11897,14 +11888,14 @@ function ROOT::PostPlayerSpawn( player )
 		player.SetTrackedHealing( ) // reset to 0
 
 
-		if ( player in HumanArray )
-			delete HumanArray[ player ]
+		if ( HumanArray.find(player) != null )
+			delete HumanArray[HumanArray.find(player)]
 			
-		if ( player in BotArray )
-			delete BotArray[ player ]
+		if ( BotArray.find(player) != null )
+			delete BotArray[BotArray.find(player)]
 
-		if ( player in PlayerArray )
-			delete PlayerArray[ player ]
+		if ( PlayerArray.find(player) != null )
+			delete PlayerArray[BotArray.find(player)]
 
 		ValidatePlayers()
 	}
@@ -13172,7 +13163,7 @@ function ROOT::PracticeHeli( node_name = "startingpath" )
 	if (node_name == "" || FindByName(null, node_name) == null)
 		return PrintToConsoleAllF("Failed to Spawn Tank At Node \"%s\"", node_name)
 
-	local start = FindByName(null, node_name)
+	// local start = FindByName(null, node_name)
 
 	local tank = SpawnEntityFromTable("tank_boss", {
 		targetname = "helicopter"
@@ -13293,7 +13284,7 @@ function ROOT::PracticeTank( node_name = "startingpath" )
 	if (node_name == "" || FindByName(null, node_name) == null)
 		return PrintToConsoleAllF("Failed to Spawn Tank At Node \"%s\"", node_name)
 
-	local start = FindByName(null, node_name)
+	// local start = FindByName(null, node_name)
 
 	local tank = SpawnEntityFromTable("tank_boss", {
 		targetname = "practice tank"
@@ -13414,7 +13405,7 @@ function ROOT::PracticeCombatTank( node_name = "startingpath" )
 	if (node_name == "" || FindByName(null, node_name) == null)
 		return PrintToConsoleAllF("Failed to Spawn Tank At Node \"%s\"", node_name)
 
-	local start = FindByName(null, node_name)
+	// local start = FindByName(null, node_name)
 
 	local tank = SpawnEntityFromTable("tank_boss", {
 		targetname = "combattank|minigun|minigun"
