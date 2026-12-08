@@ -467,10 +467,10 @@ function GameplayThink()
  * @param {table} params
  * @param {CTFPlayer} victim
  * @param {CTFPlayer} attacker
- * @param {CTFWeaponBase} weapon
+ * @param {CTFWeaponBase} _weapon
  * @param {CBaseEntity|null} inflictor
  */
-function ROOT::ModifyCallbackDamage( params, victim, attacker, weapon, inflictor )
+function ROOT::ModifyCallbackDamage( params, victim, attacker, _weapon, inflictor )
 {
 	local custom = params.damage_custom
 	if (custom > (1<<7))
@@ -482,7 +482,6 @@ function ROOT::ModifyCallbackDamage( params, victim, attacker, weapon, inflictor
 		victim.TakeDamageCustom(inflictor, attacker, attacker.GetSpellBook(), Vector(), victim.GetOrigin(), KART_DMG, params.damage_type, TF_DMG_CUSTOM_TRIGGER_HURT)
 		return
 	}
-	break;
 	case TF_DMG_CUSTOM_SPELL_SKELETON:
 	case TF_DMG_CUSTOM_SPELL_MIRV:
 	case TF_DMG_CUSTOM_SPELL_METEOR:
@@ -546,10 +545,10 @@ function ROOT::ProcessChaosWeaponHit( params, victim, attacker, weapon, _inflict
  * @param {table} params
  * @param {CTFPlayer} victim
  * @param {CTFBot} attacker
- * @param {CTFWeaponBase} weapon
+ * @param {CTFWeaponBase} _weapon
  * @param {CBaseEntity} _inflictor
  */
-function ROOT::ProcessChaosPlayerHurt( params, victim, attacker, weapon, _inflictor )
+function ROOT::ProcessChaosPlayerHurt( params, victim, attacker, _weapon, _inflictor )
 {
 	if (victim.HookAdditiveAttributes("reflect dmg back chance") != 0)
 	{
